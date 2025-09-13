@@ -1,0 +1,103 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { Send, Bot, User, MapPin, Clock, Utensils, BookOpen, FileText, Wifi, Coffee, Car } from 'lucide-react';
+
+const SmartCampusAssistant = () => {
+  const [messages, setMessages] = useState([
+    {
+      type: 'bot',
+      content: "Hi! I'm your Smart Campus Assistant 🎓 I can help you with schedules, facilities, dining, library services, and administrative procedures. What would you like to know?",
+      timestamp: new Date()
+    }
+  ]);
+  const [input, setInput] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const messagesEndRef = useRef(null);
+
+  // Mock campus database
+  const campusData = {
+    schedules: {
+      'computer science': {
+        'cs101': 'Mon/Wed/Fri 9:00-10:00 AM, Room 201, Prof. Johnson',
+        'cs201': 'Tue/Thu 2:00-3:30 PM, Room 305, Prof. Smith',
+        'database systems': 'Mon/Wed 11:00-12:30 PM, Room 401, Prof. Davis'
+      },
+      'library': {
+        hours: 'Mon-Thu: 7 AM - 11 PM, Fri: 7 AM - 6 PM, Sat-Sun: 10 AM - 8 PM',
+        study_rooms: 'Available for booking online, 2-hour slots'
+      }
+    },
+    facilities: {
+      'gym': { location: 'Student Center B1', hours: '5 AM - 11 PM', amenities: ['Pool', 'Weight room', 'Cardio equipment'] },
+      'wifi': { networks: ['CampusSecure', 'CampusGuest'], help: 'IT Help Desk: Room 150, Tech Building' },
+      'parking': { zones: ['Zone A (Students): $50/semester', 'Zone B (Faculty): $100/semester'], permits: 'Available online at parking.university.edu' }
+    },
+    dining: {
+      'main_cafeteria': { hours: '7 AM - 9 PM', menu: 'Asian fusion, Pizza, Salad bar', location: 'Student Union 1st Floor' },
+      'campus_coffee': { hours: '6 AM - 10 PM', menu: 'Coffee, pastries, sandwiches', location: 'Library Ground Floor' },
+      'food_trucks': { times: 'Mon-Fri 11 AM - 3 PM', location: 'Quad near Engineering Building' }
+    },
+    administrative: {
+      'registration': { deadline: 'Fall 2025: August 15th', location: 'Registrar Office, Admin Building 2nd Floor', online: 'student.portal.university.edu' },
+      'financial_aid': { office_hours: 'Mon-Fri 8 AM - 5 PM', documents: ['FAFSA', 'Tax returns', 'Bank statements'], contact: 'finaid@university.edu' },
+      'transcripts': { request: 'Online through student portal', processing: '3-5 business days', cost: '$5 per copy' }
+    }
+  };
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const getRandomResponse = (responses) => {
+    return responses[Math.floor(Math.random() * responses.length)];
+  };
+
+  const processQuery = (query) => {
+    const lowerQuery = query.toLowerCase();
+    
+    // Schedule queries
+    if (lowerQuery.includes('schedule') || lowerQuery.includes('class') || lowerQuery.includes('course')) {
+      if (lowerQuery.includes('computer science') || lowerQuery.includes('cs')) {
+        return {
+          content: "Here are the Computer Science courses:\n\n📚 **CS101**: " + campusData.schedules['computer science']['cs101'] + "\n📚 **CS201**: " + campusData.schedules['computer science']['cs201'] + "\n📚 **Database Systems**: " + campusData.schedules['computer science']['database systems'],
+          suggestions: ['Library hours', 'Study room booking', 'Campus dining']
+        };
+      }
+      return {
+        content: "I can help you with course schedules! Which department or specific course are you looking for? I have information about Computer Science courses, or I can help you find the registrar's office for other departments.",
+        suggestions: ['Computer Science courses', 'Registrar office', 'Registration deadlines']
+      };
+    }
+
+    // Library queries
+    if (lowerQuery.includes('library')) {
+      if (lowerQuery.includes('hours')) {
+        return {
+          content: `📖 **Library Hours**:\n${campusData.schedules.library.hours}\n\n💡 *Pro tip: During finals week, we extend hours until midnight!*`,
+          suggestions: ['Study room booking', 'Campus coffee', 'Quiet study areas']
+        };
+      }
+      if (lowerQuery.includes('study room')) {
+        return {
+          content: `📚 **Study Rooms**: ${campusData.schedules.library.study_rooms}\n\nYou can book online at library.university.edu or use the kiosks on each floor!`,
+          suggestions: ['Library hours', 'Group study policies', 'Printing services']
+        };
+      }
+      return {
+        content: "What would you like to know about the library? I can help with hours, study room bookings, services, and more!",
+        suggestions: ['Library hours', 'Study room booking', 'Research help']
+      };
+    }
+
+    // Dining queries
+    if (lowerQuery.includes('food') || lowerQuery.includes('dining') || lowerQuery.includes('eat') || lowerQuery.includes('restaurant') || lowerQuery.includes('cafeteria')) {
+      const responses = [
+        `🍽️ **Dining Options**:\n\n**Main Cafeteria**: ${campusData.dining.main_cafeteria.hours} - ${campusData.dining.main_cafeteria.menu} (${campusData.dining.main_cafeteria.location})\n\n☕ **Campus Coffee**: ${campusData.dining.campus_coffee.hours} - ${campusData.dining.campus_coffee.menu} (${campusData.dining.campus_coffee.location})\n\n🚚 **Food Trucks**: ${campusData.dining.food_trucks.times} at ${campusData.dining.food_trucks.location}`,
+        "Hungry? 😋 I've got you covered! We have the main cafeteria with international cuisine, a cozy coffee shop in the library, and food trucks that show up during lunch hours in the quad!"
+      ];
+      return {
+        content: getRandomResponse(responses),
+        suggestions: ['Cafeteria menu today', 'Coffee shop loca
